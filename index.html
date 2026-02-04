@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Northview College Events</title>
+<style>
+* { box-sizing: border-box; font-family: Arial, sans-serif; }
+body { margin: 0; background: #f4f6f9; }
+header {
+  background: #1e3a8a;
+  color: white;
+  padding: 15px 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.logo {
+  display: flex;
+  align-items: center;
+}
+.logo img {
+  width: 40px;
+  margin-right: 10px;
+}
+nav a {
+  color: white;
+  margin: 0 15px;
+  text-decoration: none;
+  font-weight: bold;
+}
+.filters {
+  padding: 20px;
+  background: white;
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+.filters input, .filters select {
+  padding: 8px;
+  width: 200px;
+}
+#events {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+  padding: 20px;
+}
+.event-card {
+  background: white;
+  padding: 15px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.event-card h3 { color: #1e3a8a; }
+.event-card button {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background: #1e3a8a;
+  color: white;
+  border: none;
+  cursor: pointer;
+}
+.pagination {
+  text-align: center;
+  padding: 20px;
+}
+.pagination button {
+  padding: 8px 12px;
+  margin: 0 5px;
+}
+footer {
+  background: #111827;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+footer a {
+  color: white;
+  margin: 0 10px;
+  text-decoration: none;
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <img src="https://cdn-icons-png.flaticon.com/512/3135/3135755.png">
+    <h2>Northview College</h2>
+  </div>
+  <nav>
+    <a href="#">Home</a>
+    <a href="#">Events</a>
+    <a href="#">Admissions</a>
+    <a href="#">Contact</a>
+  </nav>
+</header>
+<div class="filters">
+  <input type="text" id="search" placeholder="Search events...">
+  <select id="category">
+    <option value="All">All Categories</option>
+    <option value="Sports">Sports</option>
+    <option value="Workshop">Workshop</option>
+    <option value="Lecture">Lecture</option>
+  </select>
+  <select id="dateFilter">
+    <option value="All">All Dates</option>
+    <option value="Today">Today</option>
+    <option value="Week">This Week</option>
+  </select>
+</div>
+<div id="events"></div>
+<div class="pagination">
+  <button onclick="prevPage()">Prev</button>
+  <span id="pageInfo"></span>
+  <button onclick="nextPage()">Next</button>
+</div>
+<footer>
+  <p>Contact: +91 9876543210 | northview@college.edu</p>
+  <a href="#">LinkedIn</a>
+  <a href="#">Facebook</a>
+  <a href="#">Twitter</a>
+</footer>
+<script>
+const eventsData = [
+  {title:"Football Match", date:"2026-02-03", category:"Sports", desc:"Inter-college football tournament"},
+  {title:"AI Workshop", date:"2026-02-05", category:"Workshop", desc:"Hands-on AI training"},
+  {title:"Guest Lecture on Cybersecurity", date:"2026-02-07", category:"Lecture", desc:"Industry expert session"},
+  {title:"Basketball Finals", date:"2026-02-10", category:"Sports", desc:"Championship match"},
+  {title:"Web Dev Bootcamp", date:"2026-02-12", category:"Workshop", desc:"Full stack training"},
+  {title:"Career Talk", date:"2026-02-14", category:"Lecture", desc:"Placement guidance"},
+  {title:"Cricket Trials", date:"2026-02-15", category:"Sports", desc:"Team selection"},
+];
+let currentPage = 1;
+const perPage = 5;
+function renderEvents() {
+  const search = document.getElementById("search").value.toLowerCase();
+  const category = document.getElementById("category").value;
+  const dateFilter = document.getElementById("dateFilter").value;
+  let filtered = eventsData.filter(e => 
+    e.title.toLowerCase().includes(search)
+  );
+  if (category !== "All") {
+    filtered = filtered.filter(e => e.category === category);
+  }
+  const today = new Date().toISOString().split("T")[0];
+  if (dateFilter === "Today") {
+    filtered = filtered.filter(e => e.date === today);
+  }
+  if (dateFilter === "Week") {
+    const weekLater = new Date();
+    weekLater.setDate(weekLater.getDate()+7);
+    filtered = filtered.filter(e => 
+      new Date(e.date) <= weekLater
+    );
+  }
+  const start = (currentPage-1)*perPage;
+  const paginated = filtered.slice(start, start+perPage);
+
+  const eventsDiv = document.getElementById("events");
+  eventsDiv.innerHTML = "";
+
+  paginated.forEach(e => {
+    eventsDiv.innerHTML += `
+      <div class="event-card">
+        <h3>${e.title}</h3>
+        <p><b>Date:</b> ${e.date}</p>
+        <p><b>Category:</b> ${e.category}</p>
+        <p>${e.desc}</p>
+        <button>View Details</button>
+      </div>
+    `;
+  });
+  document.getElementById("pageInfo").innerText =
+    `Page ${currentPage} of ${Math.ceil(filtered.length/perPage)}`;
+}
+function nextPage() {
+  currentPage++;
+  renderEvents();
+}
+function prevPage() {
+  if (currentPage > 1) currentPage--;
+  renderEvents();
+}
+document.querySelectorAll("input, select").forEach(el => {
+  el.addEventListener("input", () => {
+    currentPage = 1;
+    renderEvents();
+  });
+});
+renderEvents();
+</script>
+</body>
+</html>
